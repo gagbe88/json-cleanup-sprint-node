@@ -4,13 +4,15 @@
 from pathlib import Path
 
 PROGRAM = """// Keep the first record per id, then sort the survivors by ascending numeric id.
-const records = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const input = require("fs").readFileSync(0, "utf8").trim();
+const records = input ? JSON.parse(input) : [];
 const seen = new Set();
-const unique = records.filter((record) => {
-  if (seen.has(record.id)) return false;
+const unique = [];
+for (const record of records) {
+  if (seen.has(record.id)) continue;
   seen.add(record.id);
-  return true;
-});
+  unique.push(record);
+}
 unique.sort((a, b) => a.id - b.id);
 process.stdout.write(JSON.stringify(unique));
 """
